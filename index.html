@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مكتب جيرو للصرافة - أسعار الصرف</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 15px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 650px;
+      margin: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      text-align: center;
+      padding: 24px 15px;
+    }
+    .header img {
+      max-height: 75px;
+      margin-bottom: 10px;
+      border-radius: 50%;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    .header p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .live-badge {
+      display: inline-block;
+      background: #16a34a;
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      padding: 14px 8px;
+      font-size: 14px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    td {
+      padding: 14px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .currency-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding-right: 15px;
+      text-align: right;
+    }
+    .flag { font-size: 24px; }
+    .code { font-size: 12px; color: #64748b; display: block; }
+    .buy { color: #15803d; }
+    .sell { color: #b91c1c; }
+    .footer {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      padding: 20px 15px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .phones a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: bold;
+      margin: 0 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .whatsapp-btn {
+      display: inline-block;
+      margin-top: 12px;
+      background-color: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img id="office-logo" src="" alt="شعار المكتب" style="display:none;">
+      <h1 id="office-name"></h1>
+      <p id="office-desc"></p>
+      <div class="live-badge">● أسعار الصرف | <span id="updated-at"></span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:right; padding-right:20px;">العملة / دراوەکان</th>
+          <th>شراء / کڕین</th>
+          <th>بيع / فرۆشتن</th>
+        </tr>
+      </thead>
+      <tbody id="rates-body"></tbody>
+    </table>
+
+    <div class="footer">
+      <div id="office-address"></div>
+      <div class="phones" id="office-phones"></div>
+      <a id="whatsapp-link" class="whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer">تواصل معنا عبر واتساب</a>
+    </div>
+  </div>
+
+  <script>
+    // عدّل الأسعار يدويًا هنا، وحدّث updatedAt عند تغييرها.
+    const OFFICE_INFO = {
+      name: "مكتب جيرو للصرافة",
+      description: "للصرافة والحوالات المالية السريعة",
+      logoUrl: "",
+      address: "العنوان زاخو بيدار مقابل ام ام بازار جانب ماركت دجله ...",
+      phone1: "0750 9708652",
+      phone2: "0751 1808652",
+      whatsapp: "9647509708652",
+      updatedAt: "30-12-2026"
+    };
+
+    const CURRENCIES = [
+      { flag: "🇮🇶", code: "IQD", name: "دينار عراقي (100$)", buy: "168,000", sell: "168,500" },
+      { flag: "🇪🇺", code: "EUR", name: "يورو", buy: "105.40", sell: "106" },
+      { flag: "🇬🇧", code: "GBP", name: "باوند بريطاني", buy: "125.60", sell: "126.50" },
+      { flag: "🇹🇷", code: "TRY", name: "ليرة تركية", buy: "5,200", sell: "5,230" },
+      { flag: "🇮🇷", code: "IRR", name: "تومان إيراني", buy: "6,800,000", sell: "6,900,000" },
+      { flag: "🇸🇦", code: "SAR", name: "ريال سعودي", buy: "375", sell: "367" },
+      { flag: "🇦🇪", code: "AED", name: "درهم إماراتي", buy: "367", sell: "360" },
+      { flag: "🇯🇴", code: "JOD", name: "دينار أردني", buy: "70", sell: "68" }
+    ];
+
+    document.title = OFFICE_INFO.name + " - أسعار الصرف";
+    document.getElementById("office-name").textContent = OFFICE_INFO.name;
+    document.getElementById("office-desc").textContent = OFFICE_INFO.description;
+    document.getElementById("office-address").textContent = OFFICE_INFO.address;
+    document.getElementById("updated-at").textContent = "آخر تحديث: " + OFFICE_INFO.updatedAt;
+
+    if (OFFICE_INFO.logoUrl) {
+      const logoImg = document.getElementById("office-logo");
+      logoImg.src = OFFICE_INFO.logoUrl;
+      logoImg.style.display = "inline-block";
+    }
+
+    document.getElementById("office-phones").innerHTML = `
+      للاتصال:
+      <a href="tel:${OFFICE_INFO.phone1.replace(/\s/g, "")}">${OFFICE_INFO.phone1}</a> |
+      <a href="tel:${OFFICE_INFO.phone2.replace(/\s/g, "")}">${OFFICE_INFO.phone2}</a>
+    `;
+
+    document.getElementById("whatsapp-link").href = `https://wa.me/${OFFICE_INFO.whatsapp}`;
+
+    document.getElementById("rates-body").innerHTML = CURRENCIES.map(currency => `
+      <tr>
+        <td>
+          <div class="currency-cell">
+            <span class="flag">${currency.flag}</span>
+            <div>${currency.name}<span class="code">${currency.code}</span></div>
+          </div>
+        </td>
+        <td class="buy">${currency.buy}</td>
+        <td class="sell">${currency.sell}</td>
+      </tr>
+    `).join("");
+  </script>
+</body>
+</html>
